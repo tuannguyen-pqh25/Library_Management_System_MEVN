@@ -184,35 +184,37 @@
 
       <!-- Delete NXB Confirmation Modal -->
       <div class="modal fade" id="deleteNxbModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-        <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 520px;">
           <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-            <div class="modal-body p-4 text-center">
-              <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 bg-danger bg-opacity-10 text-danger"
-                   style="width: 64px; height: 64px;">
-                <i class="fas fa-trash-alt fa-2x"></i>
-              </div>
-
-              <h5 class="fw-bold mb-2">
+            <div class="modal-header border-0 pb-0 px-4 pt-4 d-flex align-items-center justify-content-between">
+              <h5 class="modal-title fw-bold text-dark mb-0 fs-5">
                 Xác nhận xóa Nhà Xuất Bản
               </h5>
-
-              <p class="text-muted small mb-3">
-                Bạn có chắc chắn muốn xóa Nhà Xuất Bản "<strong>{{ nxbToDelete?.TenNXB }}</strong>" (Mã: <code>{{ nxbToDelete?.MaNXB }}</code>) khỏi hệ thống? Thao tác này không thể hoàn tác.
+              <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 py-3">
+              <p class="text-dark mb-3">
+                Bạn có chắc chắn muốn xóa Nhà Xuất Bản "<strong>{{ nxbToDelete?.TenNXB }}</strong>" (Mã: <code>{{ nxbToDelete?.MaNXB }}</code>) khỏi hệ thống không?
               </p>
-
-              <p class="fw-semibold small text-danger mb-4">
-                Bạn có CHẮC CHẮN muốn tiếp tục xóa?
-              </p>
-
-              <div class="d-flex justify-content-center gap-2">
-                <button type="button" class="btn btn-light rounded-pill px-4 fw-medium" data-bs-dismiss="modal" :disabled="isDeleting">
-                  Hủy bỏ
-                </button>
-                <button type="button" class="btn btn-danger rounded-pill px-4 fw-semibold shadow-sm" @click="confirmDeleteNxb" :disabled="isDeleting">
-                  <span v-if="isDeleting" class="spinner-border spinner-border-sm me-1"></span>
-                  <i v-else class="fas fa-trash me-1"></i> Xóa vĩnh viễn
-                </button>
+              <div class="custom-warning-card p-3 rounded-4 mb-2">
+                <div class="small fw-medium lh-base">
+                  Lưu ý: Thao tác này không thể hoàn tác. Các ấn phẩm sách đang liên kết với Nhà Xuất Bản này có thể bị ảnh hưởng dữ liệu hiển thị.
+                </div>
               </div>
+            </div>
+            <div class="modal-footer border-0 px-4 pb-4 pt-1 d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-cancel-custom rounded-3 px-4 py-2 fw-medium" data-bs-dismiss="modal" :disabled="isDeleting">
+                Hủy
+              </button>
+              <button
+                type="button"
+                class="btn btn-confirm-danger rounded-3 px-4 py-2 fw-medium"
+                @click="confirmDeleteNxb"
+                :disabled="isDeleting"
+              >
+                <span v-if="isDeleting" class="spinner-border spinner-border-sm me-1"></span>
+                Xác nhận xóa
+              </button>
             </div>
           </div>
         </div>
@@ -422,5 +424,38 @@ onMounted(() => {
 }
 .action-btn:hover {
     transform: scale(1.15);
+}
+
+/* Custom Modal Warning & Buttons */
+.custom-warning-card {
+  background-color: #fef9c3;
+  border: 1px solid #fef08a;
+  color: #713f12;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.btn-cancel-custom {
+  background-color: #64748b;
+  color: #ffffff;
+  border: none;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+.btn-cancel-custom:hover {
+  background-color: #475569;
+  color: #ffffff;
+}
+
+.btn-confirm-danger {
+  background-color: #ef4444;
+  color: #ffffff;
+  border: none;
+  font-size: 0.9rem;
+  transition: background-color 0.2s;
+}
+.btn-confirm-danger:hover {
+  background-color: #dc2626;
+  color: #ffffff;
 }
 </style>

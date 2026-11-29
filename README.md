@@ -134,6 +134,11 @@ The system digitizes library book lending workflows, covering catalog discovery,
 - **Timestamp Tracking**: Automatic recording of `createdAt` and `updatedAt` on book records.
 - **Catalog Sorting**: Orders books by `Math.max(updatedAt, createdAt)` with a 4-byte MongoDB ObjectId timestamp fallback, coupled with Redis cache invalidation.
 
+### 12. Excel Report Export
+- **Six-Sheet Workbook**: The staff dashboard exports an `.xlsx` report with overview metrics, unreturned/overdue loans, loan history, book inventory, readers, and system catalogs.
+- **Client-Side Generation**: Built with `exceljs` from existing `/api/admin/*` responses and downloaded via a Blob object URL; no additional backend endpoint is required.
+- **MongoDB Adaptation**: Author and category rows are derived from distinct book values, and 12-month statistics are computed on the client because the analytics API supports fixed shorter ranges.
+
 ---
 
 ## 3. Technology Stack Breakdown
@@ -344,6 +349,11 @@ Hệ thống **Quản Lý Đăng Ký Mượn Trả Sách Trực Tuyến** đư�
 - **Dấu Vết Thời Gian (ISO 8601)**: Thuộc tính `createdAt` và `updatedAt` tự động ghi nhận khi tạo hoặc sửa sách.
 - **Sắp Xếp Sách Mới Cập Nhật**: Sắp xếp theo `Math.max(updatedAt, createdAt)` với cơ chế fallback trích xuất timestamp từ MongoDB ObjectId.
 
+### 12. Xuất Báo Cáo Excel
+- **Báo cáo 6 trang tính**: Dashboard quản trị xuất tệp `.xlsx` gồm tổng quan, phiếu chưa trả/quá hạn, lịch sử mượn trả, tồn kho sách, độc giả và danh mục hệ thống.
+- **Sinh phía máy khách**: Workbook được tạo bằng `exceljs` từ các phản hồi `/api/admin/*` hiện hữu và tải xuống qua Blob object URL, không bổ sung endpoint backend.
+- **Thích nghi MongoDB**: Tác giả và thể loại được suy từ giá trị khác biệt trên tập sách; thống kê 12 tháng được tính trên máy khách do API chỉ hỗ trợ các khoảng ngắn cố định.
+
 ---
 
 ## 3. Cấu Trúc Thư Mục Dự Án
@@ -402,6 +412,7 @@ Library_Management_System_MEVN/
 | **Quản lý Độc giả (Khóa tài khoản)** | ❌ | ✅ | ❌ | ❌ |
 | **Quản lý Nhân viên & Gán chức vụ** | ❌ | ✅ | ❌ | ❌ |
 | **Dashboard Thống kê Chart.js** | ❌ | ✅ | ❌ | ✅ |
+| **Xuất báo cáo Excel (6 sheet)** | ❌ | ✅ | ❌ | ✅ |
 
 ---
 

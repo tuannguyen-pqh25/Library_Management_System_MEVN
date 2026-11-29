@@ -268,36 +268,38 @@
 
     <!-- ========== MODAL: XÓA ĐƠN LẺ NHÂN VIÊN ========== -->
     <div class="modal fade" id="deleteStaffModal" tabindex="-1" aria-labelledby="deleteStaffModalLabel" aria-hidden="true" data-bs-backdrop="static">
-      <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
+      <div class="modal-dialog modal-dialog-centered" style="max-width: 520px;">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-          <div class="modal-body p-4 text-center">
-            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 bg-danger bg-opacity-10 text-danger"
-                 style="width: 64px; height: 64px;">
-              <i class="fas fa-trash-alt fa-2x"></i>
-            </div>
-
-            <h5 class="fw-bold mb-2">
+          <div class="modal-header border-0 pb-0 px-4 pt-4 d-flex align-items-center justify-content-between">
+            <h5 class="modal-title fw-bold text-dark mb-0 fs-5" id="deleteStaffModalLabel">
               Xác nhận xóa Nhân Viên
             </h5>
-
-            <p class="text-muted small mb-3">
+            <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body px-4 py-3">
+            <p class="text-dark mb-3">
               Bạn có chắc chắn muốn xóa nhân viên "<strong>{{ staffToDelete?.HoTenNV || staffToDelete?.MSNV }}</strong>"
-              <span v-if="staffToDelete?.MSNV"> (MSNV: <code>{{ staffToDelete?.MSNV }}</code>)</span> khỏi hệ thống? Thao tác này không thể hoàn tác.
+              <span v-if="staffToDelete?.MSNV"> (MSNV: <code>{{ staffToDelete?.MSNV }}</code>)</span> khỏi hệ thống không?
             </p>
-
-            <p class="fw-semibold small text-danger mb-4">
-              Bạn có CHẮC CHẮN muốn tiếp tục xóa?
-            </p>
-
-            <div class="d-flex justify-content-center gap-2">
-              <button type="button" class="btn btn-light rounded-pill px-4 fw-medium" data-bs-dismiss="modal" :disabled="saving">
-                Hủy bỏ
-              </button>
-              <button type="button" class="btn btn-danger rounded-pill px-4 fw-semibold shadow-sm" @click="executeDeleteStaff" :disabled="saving">
-                <span v-if="saving" class="spinner-border spinner-border-sm me-1"></span>
-                <i v-else class="fas fa-trash me-1"></i> Xóa vĩnh viễn
-              </button>
+            <div class="custom-warning-card p-3 rounded-4 mb-2">
+              <div class="small fw-medium lh-base">
+                Lưu ý: Thao tác này sẽ xóa vĩnh viễn tài khoản nhân viên và không thể hoàn tác.
+              </div>
             </div>
+          </div>
+          <div class="modal-footer border-0 px-4 pb-4 pt-1 d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-cancel-custom rounded-3 px-4 py-2 fw-medium" data-bs-dismiss="modal" :disabled="saving">
+              Hủy
+            </button>
+            <button
+              type="button"
+              class="btn btn-confirm-danger rounded-3 px-4 py-2 fw-medium"
+              @click="executeDeleteStaff"
+              :disabled="saving"
+            >
+              <span v-if="saving" class="spinner-border spinner-border-sm me-1"></span>
+              Xác nhận xóa
+            </button>
           </div>
         </div>
       </div>
@@ -305,38 +307,37 @@
 
     <!-- ========== MODAL: XÓA HÀNG LOẠT NHÂN VIÊN ========== -->
     <div class="modal fade" id="bulkDeleteStaffModal" tabindex="-1" aria-labelledby="bulkDeleteStaffModalLabel" aria-hidden="true" data-bs-backdrop="static">
-      <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
+      <div class="modal-dialog modal-dialog-centered" style="max-width: 520px;">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-          <div class="modal-body p-4 text-center">
-            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 bg-danger bg-opacity-10 text-danger"
-                 style="width: 64px; height: 64px;">
-              <i class="fas fa-trash-alt fa-2x"></i>
-            </div>
-
-            <h5 class="fw-bold mb-2">
+          <div class="modal-header border-0 pb-0 px-4 pt-4 d-flex align-items-center justify-content-between">
+            <h5 class="modal-title fw-bold text-dark mb-0 fs-5" id="bulkDeleteStaffModalLabel">
               Xác nhận xóa hàng loạt
             </h5>
-
-            <div class="alert alert-danger d-flex align-items-start gap-2 rounded-3 mb-3 text-start small">
-              <i class="fas fa-exclamation-triangle mt-1"></i>
-              <div>
-                Bạn có chắc chắn muốn xóa vĩnh viễn <strong>{{ selectedIds.length }}</strong> nhân viên đã chọn khỏi hệ thống?
+            <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body px-4 py-3">
+            <p class="text-dark mb-3">
+              Bạn có chắc chắn muốn xóa vĩnh viễn <strong>{{ selectedIds.length }}</strong> nhân viên đã chọn khỏi hệ thống không?
+            </p>
+            <div class="custom-warning-card p-3 rounded-4 mb-2">
+              <div class="small fw-medium lh-base">
+                Lưu ý: Toàn bộ thông tin tài khoản của các nhân viên đã chọn sẽ bị xóa vĩnh viễn và không thể phục hồi.
               </div>
             </div>
-
-            <p class="text-muted small mb-3">
-              Thao tác này sẽ xóa hoàn toàn thông tin tài khoản và không thể phục hồi.
-            </p>
-
-            <div class="d-flex justify-content-center gap-2">
-              <button type="button" class="btn btn-light rounded-pill px-4 fw-medium" data-bs-dismiss="modal" :disabled="saving">
-                Hủy bỏ
-              </button>
-              <button type="button" class="btn btn-danger rounded-pill px-4 fw-semibold shadow-sm" @click="executeBulkDeleteStaff" :disabled="saving">
-                <span v-if="saving" class="spinner-border spinner-border-sm me-1"></span>
-                <i v-else class="fas fa-trash me-1"></i> Xác nhận xóa hàng loạt
-              </button>
-            </div>
+          </div>
+          <div class="modal-footer border-0 px-4 pb-4 pt-1 d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-cancel-custom rounded-3 px-4 py-2 fw-medium" data-bs-dismiss="modal" :disabled="saving">
+              Hủy
+            </button>
+            <button
+              type="button"
+              class="btn btn-confirm-danger rounded-3 px-4 py-2 fw-medium"
+              @click="executeBulkDeleteStaff"
+              :disabled="saving"
+            >
+              <span v-if="saving" class="spinner-border spinner-border-sm me-1"></span>
+              Xác nhận xóa hàng loạt
+            </button>
           </div>
         </div>
       </div>
@@ -558,5 +559,38 @@ onMounted(() => {
 
 .table tbody tr {
   transition: background-color 0.15s ease;
+}
+
+/* Custom Modal Warning & Buttons */
+.custom-warning-card {
+  background-color: #fef9c3;
+  border: 1px solid #fef08a;
+  color: #713f12;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.btn-cancel-custom {
+  background-color: #64748b;
+  color: #ffffff;
+  border: none;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+.btn-cancel-custom:hover {
+  background-color: #475569;
+  color: #ffffff;
+}
+
+.btn-confirm-danger {
+  background-color: #ef4444;
+  color: #ffffff;
+  border: none;
+  font-size: 0.9rem;
+  transition: background-color 0.2s;
+}
+.btn-confirm-danger:hover {
+  background-color: #dc2626;
+  color: #ffffff;
 }
 </style>
