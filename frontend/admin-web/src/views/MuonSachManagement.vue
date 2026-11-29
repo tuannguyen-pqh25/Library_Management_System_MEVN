@@ -569,21 +569,21 @@
 
   <!-- ===== MODAL TỪ CHỐI ===== -->
   <div class="modal fade" id="tuChoiModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
       <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-        <div class="modal-header bg-danger text-white py-3 px-4 border-0">
-          <h5 class="modal-title fw-bold"><i class="fas fa-ban me-2"></i>Từ chối phiếu mượn</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <div class="modal-header border-0 pb-0 px-4 pt-4 d-flex align-items-center justify-content-between">
+          <h5 class="modal-title fw-bold text-dark mb-0 fs-5">Từ chối phiếu mượn</h5>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body p-4">
-          <p class="text-muted mb-3">
+        <div class="modal-body px-4 py-3">
+          <p class="text-dark mb-3">
             Bạn đang từ chối phiếu mượn sách <strong>{{ rejectTarget?.TenSach || '—' }}</strong>
             của <strong>{{ rejectTarget?.TenDocGia || '—' }}</strong>.
           </p>
           <div class="mb-3">
-            <label class="form-label fw-semibold">Lý do từ chối <span class="text-muted fw-normal">(không bắt buộc)</span></label>
+            <label class="form-label fw-medium text-dark small">Lý do từ chối <span class="text-muted fw-normal">(không bắt buộc)</span></label>
             <textarea
-              class="form-control border-0 bg-light rounded-3"
+              class="form-control rounded-3 border-light-subtle"
               rows="3"
               placeholder="Nhập lý do từ chối để thông báo cho độc giả..."
               v-model="rejectReason"
@@ -592,15 +592,15 @@
             <div class="text-end mt-1"><small class="text-muted">{{ rejectReason.length }}/500</small></div>
           </div>
         </div>
-        <div class="modal-footer border-top">
-          <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+        <div class="modal-footer border-0 px-4 pb-4 pt-1 d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-cancel-custom rounded-3 px-4 py-2 fw-medium" data-bs-dismiss="modal">Hủy</button>
           <button
             type="button"
-            class="btn btn-danger rounded-pill px-4 fw-bold"
+            class="btn btn-confirm-danger rounded-3 px-4 py-2 fw-medium"
             :disabled="processingId === rejectTarget?._id"
             @click="submitReject"
           >
-            <i :class="['fas', 'me-2', processingId === rejectTarget?._id ? 'fa-spinner fa-spin' : 'fa-ban']"></i>
+            <span v-if="processingId === rejectTarget?._id" class="spinner-border spinner-border-sm me-1"></span>
             Xác nhận từ chối
           </button>
         </div>
@@ -610,52 +610,45 @@
 
   <!-- ===== MODAL ĐỘC GIẢ KHÔNG ĐẾN NHẬN SÁCH ===== -->
   <div class="modal fade" id="notCollectedModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 520px;">
       <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden" v-if="notCollectedTarget">
-        <div class="modal-header bg-danger text-white py-3 px-4 border-0">
-          <h5 class="modal-title fw-bold">
-            <i class="fas fa-user-times me-2"></i>Xác nhận độc giả không đến nhận
+        <div class="modal-header border-0 pb-0 px-4 pt-4 d-flex align-items-center justify-content-between">
+          <h5 class="modal-title fw-bold text-dark mb-0 fs-5">
+            Xác nhận hủy phiếu nhận sách
           </h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body p-4">
-          <div class="alert alert-warning border-0 d-flex gap-3 align-items-center rounded-3 p-3 mb-3">
-            <i class="fas fa-exclamation-triangle fa-2x text-warning flex-shrink-0"></i>
-            <div class="small">
-              <div>Phiếu mượn: <strong>{{ notCollectedTarget.TenSach }}</strong></div>
-              <div>Độc giả: <strong>{{ notCollectedTarget.TenDocGia }}</strong></div>
-              <div v-if="getPickupWaitingDays(notCollectedTarget) >= 3" class="text-danger fw-bold mt-1">
+        <div class="modal-body px-4 py-3">
+          <p class="text-dark mb-3">
+            Xác nhận độc giả <strong>{{ notCollectedTarget.TenDocGia }}</strong> không đến nhận sách "<strong>{{ notCollectedTarget.TenSach }}</strong>"?
+          </p>
+          <div class="custom-warning-card p-3 rounded-4 mb-3">
+            <div class="small fw-medium lh-base">
+              <span v-if="getPickupWaitingDays(notCollectedTarget) >= 3" class="fw-bold d-block mb-1 text-danger">
                 <i class="fas fa-clock me-1"></i>Đã quá {{ getPickupWaitingDays(notCollectedTarget) }} ngày kể từ lúc được duyệt!
-              </div>
+              </span>
+              Hệ thống sẽ chuyển trạng thái sang <strong>Từ chối</strong> và tự động hoàn trả <strong>{{ notCollectedTarget.soLuong || 1 }} quyển sách</strong> về kho thư viện.
             </div>
           </div>
-          <p class="text-dark small mb-2">
-            Khi xác nhận thao tác này:
-          </p>
-          <ul class="text-muted small ps-3 mb-3">
-            <li>Phiếu mượn sẽ chuyển sang trạng thái <strong>"Từ chối"</strong>.</li>
-            <li>Hệ thống sẽ <strong>tự động hoàn trả {{ notCollectedTarget.soLuong || 1 }} quyển sách vào kho</strong> và xóa cache.</li>
-            <li>Độc giả sẽ nhận được thông báo lý do hủy phiếu mượn.</li>
-          </ul>
           <div class="mb-2">
-            <label class="form-label fw-semibold small">Lý do hủy nhận sách:</label>
+            <label class="form-label fw-medium text-dark small">Lý do hủy nhận sách</label>
             <input
               type="text"
-              class="form-control rounded-3"
+              class="form-control rounded-3 border-light-subtle"
               v-model="notCollectedReason"
-              placeholder="Nhập lý do..."
+              placeholder="Nhập lý do (ví dụ: quá 3 ngày không đến nhận)..."
             />
           </div>
         </div>
-        <div class="modal-footer border-top">
-          <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy bỏ</button>
+        <div class="modal-footer border-0 px-4 pb-4 pt-1 d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-cancel-custom rounded-3 px-4 py-2 fw-medium" data-bs-dismiss="modal">Hủy</button>
           <button
             type="button"
-            class="btn btn-danger rounded-pill px-4 fw-bold"
+            class="btn btn-confirm-danger rounded-3 px-4 py-2 fw-medium"
             :disabled="processingId === notCollectedTarget._id"
             @click="submitNotCollected"
           >
-            <i class="fas me-2" :class="processingId === notCollectedTarget._id ? 'fa-spinner fa-spin' : 'fa-undo'"></i>
+            <span v-if="processingId === notCollectedTarget._id" class="spinner-border spinner-border-sm me-1"></span>
             Xác nhận hủy & Hoàn kho
           </button>
         </div>
@@ -665,45 +658,41 @@
 
   <!-- ===== MODAL XÁC NHẬN MỞ KHÓA TÀI KHOẢN SAU KHI TRẢ SÁCH ===== -->
   <div class="modal fade" id="unlockPromptModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
       <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden" v-if="unlockPromptData">
-        <div class="modal-header bg-warning bg-opacity-25 py-3 px-4 border-bottom">
-          <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2">
-            <i class="fas fa-user-shield text-warning"></i>
-            <span>Độc giả đang bị khóa tài khoản</span>
+        <div class="modal-header border-0 pb-0 px-4 pt-4 d-flex align-items-center justify-content-between">
+          <h5 class="modal-title fw-bold text-dark mb-0 fs-5">
+            Mở khóa tài khoản độc giả
           </h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body p-4 text-center">
-          <div class="bg-warning-subtle text-warning rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px;">
-            <i class="fas fa-unlock-alt fa-2x"></i>
-          </div>
-          <h5 class="fw-bold text-dark mb-2">Độc giả đã hoàn tất trả sách!</h5>
-          <p class="text-secondary mb-3">
-            Độc giả <strong class="text-dark">{{ unlockPromptData.tenDocGia }}</strong> vừa trả sách <strong class="text-dark">"{{ unlockPromptData.tenSach }}"</strong>. Hiện tài khoản của độc giả này đang ở trạng thái <span class="badge bg-danger-subtle text-danger px-2 py-1 rounded-pill">Bị khóa</span>.
+        <div class="modal-body px-4 py-3">
+          <p class="text-dark mb-3">
+            Độc giả <strong>{{ unlockPromptData.tenDocGia }}</strong> đã hoàn tất trả sách "<strong>{{ unlockPromptData.tenSach }}</strong>".
           </p>
-          <div class="alert alert-light border small text-muted text-start mb-0">
-            <i class="fas fa-info-circle me-1 text-primary"></i>
-            Bạn có muốn <strong>MỞ KHÓA TÀI KHOẢN</strong> cho độc giả <strong>{{ unlockPromptData.tenDocGia }}</strong> ngay bây giờ không?
+          <div class="custom-warning-card p-3 rounded-4 mb-3">
+            <div class="small fw-medium lh-base">
+              Tài khoản của độc giả này hiện đang ở trạng thái <strong>Bị khóa</strong>. Bạn có muốn mở khóa tài khoản ngay bây giờ không?
+            </div>
           </div>
         </div>
-        <div class="modal-footer border-top bg-light px-4 py-3 d-flex justify-content-between">
+        <div class="modal-footer border-0 px-4 pb-4 pt-1 d-flex justify-content-end gap-2">
           <button
             type="button"
-            class="btn btn-outline-secondary rounded-pill px-4"
+            class="btn btn-cancel-custom rounded-3 px-4 py-2 fw-medium"
             data-bs-dismiss="modal"
             :disabled="unlockLoading"
           >
-            <i class="fas fa-lock me-1"></i> Giữ khóa (Để sau)
+            Để sau
           </button>
           <button
             type="button"
-            class="btn btn-success rounded-pill px-4 text-white fw-semibold"
+            class="btn btn-success rounded-3 px-4 py-2 fw-medium"
             @click="confirmUnlockDocGia"
             :disabled="unlockLoading"
           >
-            <i class="fas" :class="unlockLoading ? 'fa-spinner fa-spin' : 'fa-unlock'"></i>
-            <span class="ms-1">{{ unlockLoading ? 'Đang mở khóa...' : 'Mở khóa tài khoản ngay' }}</span>
+            <span v-if="unlockLoading" class="spinner-border spinner-border-sm me-1"></span>
+            Mở khóa tài khoản ngay
           </button>
         </div>
       </div>
@@ -1363,5 +1352,38 @@ onBeforeUnmount(() => {
 .badge {
   white-space: normal;
   text-align: left;
+}
+
+/* Custom Modal Warning & Buttons */
+.custom-warning-card {
+  background-color: #fef9c3;
+  border: 1px solid #fef08a;
+  color: #713f12;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.btn-cancel-custom {
+  background-color: #64748b;
+  color: #ffffff;
+  border: none;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+.btn-cancel-custom:hover {
+  background-color: #475569;
+  color: #ffffff;
+}
+
+.btn-confirm-danger {
+  background-color: #ef4444;
+  color: #ffffff;
+  border: none;
+  font-size: 0.9rem;
+  transition: background-color 0.2s;
+}
+.btn-confirm-danger:hover {
+  background-color: #dc2626;
+  color: #ffffff;
 }
 </style>

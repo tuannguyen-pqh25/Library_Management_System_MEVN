@@ -11,10 +11,16 @@
             Tổng quan hệ thống thư viện — Cập nhật lúc {{ lastUpdated }}
           </p>
         </div>
-        <button class="btn btn-outline-primary btn-sm rounded-pill px-3" @click="fetchStats(true)" :disabled="loading">
-          <i class="fas fa-sync-alt me-1" :class="{ 'fa-spin': loading }"></i>
-          Làm mới
-        </button>
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-success btn-sm rounded-pill px-3" @click="handleExport" :disabled="exporting || loading">
+            <i class="fas fa-file-excel me-1" :class="{ 'fa-spin': exporting }"></i>
+            {{ exporting ? 'Đang xuất...' : 'Xuất Excel' }}
+          </button>
+          <button class="btn btn-outline-primary btn-sm rounded-pill px-3" @click="fetchStats(true)" :disabled="loading || exporting">
+            <i class="fas fa-sync-alt me-1" :class="{ 'fa-spin': loading }"></i>
+            Làm mới
+          </button>
+        </div>
       </div>
 
       <!-- Loading State -->
@@ -283,6 +289,19 @@
         </div>
       </div>
     </div>
+
+    <!-- Toast thông báo xuất báo cáo -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+      <div :id="exportToastId" class="toast align-items-center text-white border-0" :class="exportToastType" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+          <div class="toast-body fw-medium d-flex align-items-center">
+            <i class="fas me-2 fs-5" :class="exportToastType === 'bg-success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+            {{ exportToastMessage }}
+          </div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -296,7 +315,9 @@ import {
   DoughnutController, LineController, BarController
 } from 'chart.js'
 import ChartDataLabels from 'chartjs-plugin-datalabels'
+import { Toast } from 'bootstrap'
 import DashboardService from '@/services/dashboard.service'
+import ExportService from '@/services/export.service'
 
 // Register Chart.js components
 Chart.register(
@@ -322,6 +343,13 @@ const loading = ref(true)
 const error = ref(null)
 const stats = ref({})
 const lastUpdated = ref('')
+
+// ========== Excel export ==========
+const exporting = ref(false)
+const exportToastId = 'exportReportToast'
+const exportToastMessage = ref('')
+const exportToastType = ref('bg-success')
+let exportToast = null
 
 // ========== Time range options ==========
 const RANGE_OPTIONS = [
@@ -666,6 +694,22 @@ const fetchStats = async (isManual = false) => {
   }
 }
 
+const handleExport = async () => {
+  if (exporting.value) return
+  exporting.value = true
+  try {
+    const result = await ExportService.exportToExcel()
+    exportToastMessage.value = result.message || 'Xuất báo cáo Excel thành công!'
+    exportToastType.value = 'bg-success'
+  } catch (err) {
+    exportToastMessage.value = err.message || 'Không thể xuất báo cáo Excel.'
+    exportToastType.value = 'bg-danger'
+  } finally {
+    exporting.value = false
+    exportToast?.show()
+  }
+}
+
 const onSelectRange = async (rangeVal) => {
   if (selectedRange.value === rangeVal || loadingRange.value) return
   selectedRange.value = rangeVal
@@ -691,6 +735,7 @@ const handleWindowFocus = () => {
 }
 
 onMounted(() => {
+  exportToast = new Toast(document.getElementById(exportToastId))
   fetchStats(true)
   refreshTimer = setInterval(() => fetchStats(false), 15000)
   window.addEventListener('focus', handleWindowFocus)

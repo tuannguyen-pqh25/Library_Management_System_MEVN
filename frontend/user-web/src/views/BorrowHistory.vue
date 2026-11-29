@@ -214,7 +214,7 @@
             <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-medium" data-bs-dismiss="modal">Hủy</button>
             <button
               type="button"
-              class="btn btn-warning text-dark rounded-pill px-4 fw-semibold shadow-sm"
+              class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm"
               :disabled="isProcessing === returnTarget?._id || !returnDate"
               @click="submitReturnRequest"
             >
@@ -304,9 +304,9 @@
             </div>
 
             <!-- Policy note -->
-            <div class="d-flex align-items-start gap-2 p-2.5 bg-warning bg-opacity-10 border border-warning border-opacity-25 rounded-3 mb-3 small text-secondary">
-              <i class="fas fa-circle-info text-warning mt-1 flex-shrink-0"></i>
-              <div>
+            <div class="custom-warning-card p-3 rounded-4 mb-3">
+              <div class="small fw-medium lh-base">
+                <i class="fas fa-circle-info me-1"></i>
                 Quy định: Yêu cầu gia hạn phải gửi trước ngày hết hạn ít nhất <strong>3 ngày</strong> (tối đa 2 lần/phiếu mượn).
               </div>
             </div>
@@ -828,5 +828,14 @@ onMounted(() => {
 }
 .duration-card.active-card .text-dark {
   color: #0d6efd !important;
+}
+
+/* Custom Warning Card */
+.custom-warning-card {
+  background-color: #fef9c3;
+  border: 1px solid #fef08a;
+  color: #713f12;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 </style>

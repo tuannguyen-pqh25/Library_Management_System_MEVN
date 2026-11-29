@@ -476,38 +476,33 @@
 
     <!-- ========== MODAL: Khóa Tài Khoản ========== -->
     <div class="modal fade" id="lockModal" tabindex="-1" aria-labelledby="lockModalLabel" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow rounded-4">
-          <div class="modal-header border-0 pb-0 px-4 pt-4">
-            <h5 class="modal-title fw-bold text-danger" id="lockModalLabel">
-              <i class="fas fa-lock me-2"></i>Khóa Tài Khoản
+      <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+          <div class="modal-header border-0 pb-0 px-4 pt-4 d-flex align-items-center justify-content-between">
+            <h5 class="modal-title fw-bold text-dark mb-0 fs-5" id="lockModalLabel">
+              Khóa tài khoản độc giả
             </h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body px-4 pb-2" v-if="lockTarget">
-            <div class="alert alert-warning d-flex align-items-start gap-2 rounded-3 mb-3">
-              <i class="fas fa-exclamation-triangle mt-1"></i>
-              <div>
-                Bạn đang khóa tài khoản của <strong>{{ getFullName(lockTarget) }}</strong>.
-                Độc giả sẽ không thể đăng nhập hoặc mượn sách khi tài khoản bị khóa.
-              </div>
+          <div class="modal-body px-4 py-3" v-if="lockTarget">
+            <div class="custom-warning-card p-3 rounded-4 mb-3">
+              Bạn đang khóa tài khoản của <strong>{{ getFullName(lockTarget) }}</strong>. Độc giả sẽ không thể đăng nhập hoặc mượn sách khi tài khoản bị khóa.
             </div>
             <div class="mb-3">
-              <label class="form-label fw-medium" for="lockReason">Lý do khóa</label>
+              <label class="form-label fw-medium text-dark small" for="lockReason">Lý do khóa tài khoản</label>
               <textarea
                 v-model="lockReason"
                 id="lockReason"
-                class="form-control"
+                class="form-control rounded-3 border-light-subtle"
                 rows="3"
                 placeholder="Nhập lý do khóa tài khoản (ví dụ: sách quá hạn, mất sách...)"
               ></textarea>
             </div>
           </div>
-          <div class="modal-footer border-0 px-4 pb-4 pt-0">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-            <button type="button" class="btn btn-danger" @click="confirmLock" :disabled="actionLoading">
+          <div class="modal-footer border-0 px-4 pb-4 pt-1 d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-cancel-custom rounded-3 px-4 py-2 fw-medium" data-bs-dismiss="modal">Hủy</button>
+            <button type="button" class="btn btn-confirm-danger rounded-3 px-4 py-2 fw-medium" @click="confirmLock" :disabled="actionLoading">
               <span v-if="actionLoading" class="spinner-border spinner-border-sm me-1"></span>
-              <i v-else class="fas fa-lock me-1"></i>
               Xác nhận khóa
             </button>
           </div>
@@ -517,32 +512,57 @@
 
     <!-- ========== MODAL: Xóa Độc Giả ========== -->
     <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow rounded-4">
-          <div class="modal-header border-0 pb-0 px-4 pt-4">
-            <h5 class="modal-title fw-bold text-danger" id="deleteModalLabel">
-              <i class="fas fa-trash-alt me-2"></i>Xác nhận xóa tài khoản độc giả
+      <div class="modal-dialog modal-dialog-centered" style="max-width: 520px;">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+          <div class="modal-header border-0 pb-0 px-4 pt-4 d-flex align-items-center justify-content-between">
+            <h5 class="modal-title fw-bold text-dark mb-0 fs-5" id="deleteModalLabel">
+              Xác nhận xóa
             </h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body px-4 pb-2" v-if="deleteTarget">
-            <div class="alert alert-danger d-flex align-items-start gap-2 rounded-3 mb-3">
-              <i class="fas fa-exclamation-triangle mt-1"></i>
-              <div>
-                Hành động này <strong>không thể hoàn tác</strong>! Bạn có chắc muốn xóa vĩnh viễn tài khoản của độc giả:
-                <div class="fw-bold mt-1">{{ getFullName(deleteTarget) }} ({{ deleteTarget.Email || deleteTarget.MaDocGia }})</div>
+          <div class="modal-body px-4 py-3" v-if="deleteTarget">
+            <p class="text-dark mb-3" style="font-size: 0.95rem;">
+              Bạn có chắc muốn xóa độc giả <strong class="text-dark">"{{ getFullName(deleteTarget) }}"</strong> không?
+            </p>
+
+            <div v-if="deleteCheckLoading" class="text-center py-2 text-muted small">
+              <span class="spinner-border spinner-border-sm me-1 text-secondary"></span> Đang kiểm tra lịch sử dữ liệu...
+            </div>
+
+            <!-- Khung cảnh báo màu vàng kem pastel giống hệt ảnh mẫu -->
+            <div
+              v-else-if="hasBorrowHistory"
+              class="custom-warning-card p-3 rounded-4 mb-2"
+            >
+              <div class="small fw-medium lh-base">
+                {{ deleteWarningMessage || 'Độc giả có lịch sử mượn sách. Không thể xóa để bảo toàn dữ liệu mượn/trả.' }}
               </div>
             </div>
-            <p class="text-muted small mb-0">
-              <i class="fas fa-info-circle me-1"></i>
-              Lưu ý: Hệ thống sẽ tự động chặn xóa nếu độc giả đang giữ sách hoặc có phiếu mượn chưa hoàn tất.
-            </p>
           </div>
-          <div class="modal-footer border-0 px-4 pb-4 pt-0">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-            <button type="button" class="btn btn-danger" @click="confirmDelete" :disabled="actionLoading">
+          <div class="modal-footer border-0 px-4 pb-4 pt-1 d-flex justify-content-end gap-2">
+            <button
+              type="button"
+              class="btn btn-cancel-custom rounded-3 px-4 py-2 fw-medium"
+              data-bs-dismiss="modal"
+            >
+              Hủy
+            </button>
+            <button
+              v-if="hasBorrowHistory"
+              type="button"
+              class="btn btn-disabled-danger rounded-3 px-4 py-2 fw-medium"
+              disabled
+            >
+              Không thể xóa
+            </button>
+            <button
+              v-else
+              type="button"
+              class="btn btn-confirm-danger rounded-3 px-4 py-2 fw-medium"
+              @click="confirmDelete"
+              :disabled="actionLoading || deleteCheckLoading"
+            >
               <span v-if="actionLoading" class="spinner-border spinner-border-sm me-1"></span>
-              <i v-else class="fas fa-trash-alt me-1"></i>
               Xác nhận xóa
             </button>
           </div>
@@ -552,31 +572,28 @@
 
     <!-- ========== MODAL: Xóa Hàng Loạt Độc Giả ========== -->
     <div class="modal fade" id="bulkDeleteModal" tabindex="-1" aria-labelledby="bulkDeleteModalLabel" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow rounded-4">
-          <div class="modal-header border-0 pb-0 px-4 pt-4">
-            <h5 class="modal-title fw-bold text-danger" id="bulkDeleteModalLabel">
-              <i class="fas fa-trash-alt me-2"></i>Xác nhận xóa hàng loạt
+      <div class="modal-dialog modal-dialog-centered" style="max-width: 520px;">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+          <div class="modal-header border-0 pb-0 px-4 pt-4 d-flex align-items-center justify-content-between">
+            <h5 class="modal-title fw-bold text-dark mb-0 fs-5" id="bulkDeleteModalLabel">
+              Xác nhận xóa hàng loạt
             </h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body px-4 pb-2">
-            <div class="alert alert-danger d-flex align-items-start gap-2 rounded-3 mb-3">
-              <i class="fas fa-exclamation-triangle mt-1"></i>
-              <div>
-                Bạn có chắc chắn muốn xóa <strong>{{ selectedIds.length }}</strong> độc giả đã chọn?
+          <div class="modal-body px-4 py-3">
+            <p class="text-dark mb-3">
+              Bạn có chắc chắn muốn xóa <strong>{{ selectedIds.length }}</strong> độc giả đã chọn không?
+            </p>
+            <div class="custom-warning-card p-3 rounded-4 mb-2">
+              <div class="small fw-medium lh-base">
+                Các tài khoản có lịch sử hoặc phiếu mượn chưa hoàn tất sẽ được tự động bảo vệ để bảo toàn dữ liệu mượn/trả.
               </div>
             </div>
-            <p class="text-muted small mb-0">
-              <i class="fas fa-info-circle me-1"></i>
-              Các tài khoản có sách đang mượn hoặc phiếu mượn chưa hoàn tất sẽ được tự động bỏ qua để bảo vệ dữ liệu thư viện.
-            </p>
           </div>
-          <div class="modal-footer border-0 px-4 pb-4 pt-0">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-            <button type="button" class="btn btn-danger" @click="executeBulkDelete" :disabled="actionLoading">
+          <div class="modal-footer border-0 px-4 pb-4 pt-1 d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-cancel-custom rounded-3 px-4 py-2 fw-medium" data-bs-dismiss="modal">Hủy</button>
+            <button type="button" class="btn btn-confirm-danger rounded-3 px-4 py-2 fw-medium" @click="executeBulkDelete" :disabled="actionLoading">
               <span v-if="actionLoading" class="spinner-border spinner-border-sm me-1"></span>
-              <i v-else class="fas fa-trash-alt me-1"></i>
               Xác nhận xóa hàng loạt
             </button>
           </div>
@@ -728,7 +745,7 @@
               <i class="fas fa-exclamation-triangle mt-1 fs-5 text-danger flex-shrink-0"></i>
               <div>
                 <strong class="text-danger">Tài khoản này đang ở trạng thái BỊ KHÓA!</strong>
-                <p class="mb-0 text-dark">Độc giả sẽ không thể đăng nhập được khi bị khóa. Hãy mở khóa tài khoản để độc giả sử dụng được mật khẩu mới.</p>
+                <p class="mb-0+- text-dark">Độc giả sẽ không thể đăng nhập được khi bị khóa. Hãy mở khóa tài khoản để độc giả sử dụng được mật khẩu mới.</p>
               </div>
             </div>
 
@@ -808,6 +825,9 @@ const historyLoading = ref(false)
 // Bulk & Delete state
 const selectedIds = ref([])
 const deleteTarget = ref(null)
+const deleteCheckLoading = ref(false)
+const hasBorrowHistory = ref(false)
+const deleteWarningMessage = ref('')
 
 // =========== COMPUTED ===========
 const stats = computed(() => {
@@ -1042,9 +1062,32 @@ const toggleSelectAll = () => {
 }
 
 // =========== DELETE MODAL ===========
-const openDeleteModal = (dg) => {
+const openDeleteModal = async (dg) => {
   deleteTarget.value = { ...dg }
+  hasBorrowHistory.value = false
+  deleteWarningMessage.value = ''
+  deleteCheckLoading.value = true
   openModal('deleteModal')
+  try {
+    const historyRes = await DocGiaService.getHistory(dg._id)
+    const records = Array.isArray(historyRes.data) ? historyRes.data : []
+    if (records.length > 0) {
+      hasBorrowHistory.value = true
+      const activeRecords = records.filter(r => ['chờ duyệt', 'đã duyệt', 'đang mượn', 'đang chờ trả', 'quá hạn', 'chờ gia hạn'].includes(r.trangThai))
+      if (activeRecords.length > 0) {
+        deleteWarningMessage.value = 'Độc giả đang có sách chưa trả hoặc phiếu mượn chưa hoàn tất. Không thể xóa để bảo toàn dữ liệu mượn/trả.'
+      } else {
+        deleteWarningMessage.value = 'Độc giả có lịch sử mượn sách. Không thể xóa để bảo toàn dữ liệu mượn/trả.'
+      }
+    }
+  } catch (_) {
+    if (dg._borrowingCount > 0) {
+      hasBorrowHistory.value = true
+      deleteWarningMessage.value = 'Độc giả có lịch sử mượn sách. Không thể xóa để bảo toàn dữ liệu mượn/trả.'
+    }
+  } finally {
+    deleteCheckLoading.value = false
+  }
 }
 
 const confirmDelete = async () => {
@@ -1339,5 +1382,47 @@ onUnmounted(() => {
 .pagination .page-item.active .page-link {
   background-color: var(--bs-primary);
   color: white;
+}
+
+/* Custom Modal Warning & Buttons (chuẩn thiết kế ảnh mẫu) */
+.custom-warning-card {
+  background-color: #fef9c3;
+  border: 1px solid #fef08a;
+  color: #713f12;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.btn-cancel-custom {
+  background-color: #64748b;
+  color: #ffffff;
+  border: none;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+.btn-cancel-custom:hover {
+  background-color: #475569;
+  color: #ffffff;
+}
+
+.btn-disabled-danger {
+  background-color: #f87171 !important;
+  color: #ffffff !important;
+  border: none !important;
+  font-size: 0.9rem;
+  opacity: 0.85;
+  cursor: not-allowed;
+}
+
+.btn-confirm-danger {
+  background-color: #ef4444;
+  color: #ffffff;
+  border: none;
+  font-size: 0.9rem;
+  transition: background-color 0.2s;
+}
+.btn-confirm-danger:hover {
+  background-color: #dc2626;
+  color: #ffffff;
 }
 </style>
