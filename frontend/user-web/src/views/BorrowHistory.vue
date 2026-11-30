@@ -490,11 +490,12 @@ const calcNewDueDate = (currentDueDate, days) => {
   return date.toLocaleDateString('vi-VN')
 }
 
-// Kiểm tra sách quá hạn (bao gồm cả trường hợp đang chờ xác nhận trả sau quá hạn)
+const OVERDUE_ELIGIBLE_STATUSES = ['đã duyệt', 'đang mượn', 'chờ gia hạn', 'đang chờ trả', 'quá hạn']
+
+// Kiểm tra sách quá hạn (tính từ trạng thái đã duyệt/chờ nhận trở đi, bao gồm đang chờ xác nhận trả sau quá hạn)
 const isOverdueLoan = (record) => {
-  if (!record || ['đã trả', 'từ chối'].includes(record.trangThai)) return false
-  if (record.trangThai === 'quá hạn') return true
-  if (record.daTungQuaHan) return true
+  if (!record || !OVERDUE_ELIGIBLE_STATUSES.includes(record.trangThai)) return false
+  if (record.trangThai === 'quá hạn' || record.daTungQuaHan) return true
   if (record.ngayTra) {
     const todayDateStr = new Date().toLocaleDateString('en-CA')
     const returnDateStr = new Date(record.ngayTra).toLocaleDateString('en-CA')
@@ -506,6 +507,7 @@ const isOverdueLoan = (record) => {
 // Tính số ngày quá hạn
 const getOverdueDays = (record) => {
   if (!record || !record.ngayTra) return 0
+  if (!OVERDUE_ELIGIBLE_STATUSES.includes(record.trangThai) && record.trangThai !== 'đã trả') return 0
   const returnDate = new Date(record.ngayTra)
   if (isNaN(returnDate.getTime())) return 0
 

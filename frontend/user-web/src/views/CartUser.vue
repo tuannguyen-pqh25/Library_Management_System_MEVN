@@ -150,6 +150,16 @@ const userBorrowStats = ref({
 
 const todayDate = computed(() => new Date().toISOString().split('T')[0])
 
+const isOverdueLoan = (r, todayDateStr) => {
+  if (!r || !['đã duyệt', 'đang mượn', 'chờ gia hạn', 'đang chờ trả', 'quá hạn'].includes(r.trangThai)) return false
+  if (r.trangThai === 'quá hạn' || r.daTungQuaHan) return true
+  if (r.ngayTra) {
+    const returnDateStr = new Date(r.ngayTra).toLocaleDateString('en-CA')
+    if (returnDateStr < todayDateStr) return true
+  }
+  return false
+}
+
 const fetchBorrowStats = async () => {
   try {
     const historyRes = await MuonSachService.getHistory()
@@ -159,18 +169,7 @@ const fetchBorrowStats = async () => {
     const totalHolding = activeRecords.reduce((sum, r) => sum + (r.soLuong || 1), 0)
 
     const todayDateStr = new Date().toLocaleDateString('en-CA')
-    const isOverdueLoan = (r) => {
-      if (['đã trả', 'từ chối'].includes(r.trangThai)) return false
-      if (r.trangThai === 'quá hạn') return true
-      if (r.daTungQuaHan) return true
-      if (['đang chờ trả', 'đang mượn', 'chờ gia hạn', 'đã duyệt'].includes(r.trangThai) && r.ngayTra) {
-        const returnDateStr = new Date(r.ngayTra).toLocaleDateString('en-CA')
-        if (returnDateStr < todayDateStr) return true
-      }
-      return false
-    }
-
-    const overdueCount = records.filter(isOverdueLoan).reduce((sum, r) => sum + (r.soLuong || 1), 0)
+    const overdueCount = records.filter(r => isOverdueLoan(r, todayDateStr)).reduce((sum, r) => sum + (r.soLuong || 1), 0)
     const remainingQuota = Math.max(0, 10 - totalHolding)
     let isLocked = false
     try {
@@ -298,17 +297,7 @@ const submitBorrow = async () => {
     const historyRes = await MuonSachService.getHistory()
     const records = historyRes.data || []
     const todayDateStr = new Date().toLocaleDateString('en-CA')
-    const isOverdueLoan = (r) => {
-      if (['đã trả', 'từ chối'].includes(r.trangThai)) return false
-      if (r.trangThai === 'quá hạn') return true
-      if (r.daTungQuaHan) return true
-      if (['đang chờ trả', 'đang mượn', 'chờ gia hạn', 'đã duyệt'].includes(r.trangThai) && r.ngayTra) {
-        const returnDateStr = new Date(r.ngayTra).toLocaleDateString('en-CA')
-        if (returnDateStr < todayDateStr) return true
-      }
-      return false
-    }
-    const overdueCount = records.filter(isOverdueLoan).reduce((sum, r) => sum + (r.soLuong || 1), 0)
+    const overdueCount = records.filter(r => isOverdueLoan(r, todayDateStr)).reduce((sum, r) => sum + (r.soLuong || 1), 0)
     if (overdueCount > 0) {
       alert(`Bạn đang có ${overdueCount} quyển sách quá hạn (hoặc đang chờ xác nhận trả sau quá hạn). Vui lòng đợi thủ thư xác nhận trả sách trước khi mượn sách mới!`)
       isSubmitting.value = false
