@@ -1134,10 +1134,12 @@ const formatCurrency = (value) => {
   return `${Number(value).toLocaleString('vi-VN')} VNĐ`
 }
 
+const OVERDUE_ELIGIBLE_STATUSES = ['đã duyệt', 'đang mượn', 'chờ gia hạn', 'đang chờ trả', 'quá hạn']
+
 const isOverdue = (record) => {
-  if (!record || !record.ngayTra) return false
-  if (['đã trả', 'từ chối'].includes(record.trangThai)) return false
+  if (!record || !OVERDUE_ELIGIBLE_STATUSES.includes(record.trangThai)) return false
   if (record.trangThai === 'quá hạn' || record.daTungQuaHan) return true
+  if (!record.ngayTra) return false
   const todayDateStr = new Date().toLocaleDateString('en-CA')
   const returnDateStr = new Date(record.ngayTra).toLocaleDateString('en-CA')
   return returnDateStr < todayDateStr
@@ -1145,6 +1147,7 @@ const isOverdue = (record) => {
 
 const getOverdueDays = (record) => {
   if (!record || !record.ngayTra) return 0
+  if (!OVERDUE_ELIGIBLE_STATUSES.includes(record.trangThai) && record.trangThai !== 'đã trả') return 0
   const returnDate = new Date(record.ngayTra)
   if (isNaN(returnDate.getTime())) return 0
 

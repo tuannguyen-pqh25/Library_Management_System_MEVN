@@ -19,7 +19,8 @@ http.interceptors.request.use((config) => {
 http.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    const isLoginUrl = error.config?.url?.includes('/login')
+    if (error.response && error.response.status === 401 && !isLoginUrl) {
       // Xóa token cũ
       localStorage.removeItem('token')
       localStorage.removeItem('user')

@@ -121,6 +121,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import YeuThichService from '@/services/yeuthich.service'
+import eventBus from '@/services/eventBus'
 
 const wishlist = ref([])
 const loading = ref(false)
@@ -149,6 +150,7 @@ const removeFromWishlist = async (sachId) => {
   try {
     await YeuThichService.remove(sachId)
     wishlist.value = wishlist.value.filter(item => String(item.sachId) !== String(sachId))
+    eventBus.emit('wishlist-change')
     showToast('Đã xóa khỏi danh sách yêu thích', 'success')
   } catch (err) {
     showToast('Không thể xóa. Vui lòng thử lại.', 'error')

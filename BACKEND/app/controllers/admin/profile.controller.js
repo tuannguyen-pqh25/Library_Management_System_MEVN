@@ -73,7 +73,7 @@ exports.changePassword = async (req, res, next) => {
 
         const isMatch = await bcrypt.compare(currentPassword, nhanvien.Password);
         if (!isMatch) {
-            return next(new ApiError(401, "Mật khẩu hiện tại không đúng"));
+            return next(new ApiError(400, "Mật khẩu hiện tại không đúng"));
         }
 
         const updated = await nhanVienService.update(req.user._id, {

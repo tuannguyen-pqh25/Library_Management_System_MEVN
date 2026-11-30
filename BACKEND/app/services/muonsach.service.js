@@ -88,9 +88,9 @@ class MuonSachService {
         // 1. Kiểm tra sách quá hạn: Độc giả có sách quá hạn (kể cả đang chờ xác nhận trả) sẽ không được mượn thêm
         const todayDateStr = new Date().toLocaleDateString('en-CA');
         const isOverdueLoan = (record) => {
-            if (record.trangThai === "quá hạn") return true;
-            if (record.daTungQuaHan) return true;
-            if (["đang chờ trả", "đang mượn", "chờ gia hạn", "đã duyệt"].includes(record.trangThai) && record.ngayTra) {
+            if (!["đã duyệt", "đang mượn", "chờ gia hạn", "đang chờ trả", "quá hạn"].includes(record.trangThai)) return false;
+            if (record.trangThai === "quá hạn" || record.daTungQuaHan) return true;
+            if (record.ngayTra) {
                 const returnDateStr = new Date(record.ngayTra).toLocaleDateString('en-CA');
                 if (returnDateStr < todayDateStr) return true;
             }
@@ -143,7 +143,7 @@ class MuonSachService {
 
             const res = await this.MuonSach.updateMany(
                 {
-                    trangThai: { $in: ["đang mượn", "đã duyệt", "chờ gia hạn"] },
+                    trangThai: { $in: ["đã duyệt", "đang mượn", "chờ gia hạn"] },
                     $or: [
                         { ngayTra: { $lt: todayDateStr } },
                         { ngayTra: { $lt: todayIso } }
@@ -525,10 +525,12 @@ class MuonSachService {
 
         if (newTrangThai === "đã trả") {
             updateData.ngayTraThucTe = new Date().toISOString().split('T')[0]; // Ghi nhận ngày hôm nay
-            updateData.tienPhat = this._tinhTienPhat({
-                ...currentPhieuMuon,
-                ngayTraThucTe: updateData.ngayTraThucTe
-            });
+            updateData.tienPhat = ["đã duyệt", "đang mượn", "chờ gia hạn", "đang chờ trả", "quá hạn"].includes(oldTrangThai)
+                ? this._tinhTienPhat({
+                    ...currentPhieuMuon,
+                    ngayTraThucTe: updateData.ngayTraThucTe
+                })
+                : 0;
         }
 
         // Thêm lý do từ chối nếu trạng thái là 'từ chối'

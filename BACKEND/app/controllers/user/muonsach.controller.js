@@ -106,7 +106,9 @@ exports.getNotifications = async (req, res, next) => {
             }
             const tienPhat = soNgayTre * 5000 * soLuong;
 
-            const isOverdue = item.trangThai === "quá hạn" || item.daTungQuaHan || (daysLeft !== null && daysLeft < 0 && ["đang mượn", "đang chờ trả", "chờ gia hạn"].includes(item.trangThai));
+            const isOverdue = item.trangThai === "quá hạn"
+                || (item.daTungQuaHan && ["đã duyệt", "đang mượn", "đang chờ trả", "chờ gia hạn"].includes(item.trangThai))
+                || (daysLeft !== null && daysLeft < 0 && ["đã duyệt", "đang mượn", "đang chờ trả", "chờ gia hạn"].includes(item.trangThai));
             if (isOverdue && !["đã trả", "từ chối"].includes(item.trangThai)) {
                 tongTienPhat += tienPhat;
                 if (soNgayTre > maxSoNgayTre) maxSoNgayTre = soNgayTre;
@@ -285,7 +287,8 @@ exports.requestReturn = async (req, res, next) => {
 
         const todayDateStr = new Date().toLocaleDateString('en-CA');
         const returnDateStr = record.ngayTra ? new Date(record.ngayTra).toLocaleDateString('en-CA') : null;
-        const isPastDue = record.trangThai === "quá hạn" || (returnDateStr && returnDateStr < todayDateStr) || Boolean(record.daTungQuaHan);
+        const isPastDue = record.trangThai === "quá hạn"
+            || (["đã duyệt", "đang mượn", "chờ gia hạn", "đang chờ trả"].includes(record.trangThai) && ((returnDateStr && returnDateStr < todayDateStr) || Boolean(record.daTungQuaHan)));
 
         const payload = {
             trangThai: "đang chờ trả",

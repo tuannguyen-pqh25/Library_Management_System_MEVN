@@ -528,10 +528,9 @@ const fetchUserBorrowQuota = async () => {
 
     const todayDateStr = new Date().toLocaleDateString('en-CA')
     const isOverdueLoan = (r) => {
-      if (['đã trả', 'từ chối'].includes(r.trangThai)) return false
-      if (r.trangThai === 'quá hạn') return true
-      if (r.daTungQuaHan) return true
-      if (['đang chờ trả', 'đang mượn', 'chờ gia hạn', 'đã duyệt'].includes(r.trangThai) && r.ngayTra) {
+      if (!['đã duyệt', 'đang mượn', 'chờ gia hạn', 'đang chờ trả', 'quá hạn'].includes(r.trangThai)) return false
+      if (r.trangThai === 'quá hạn' || r.daTungQuaHan) return true
+      if (r.ngayTra) {
         const returnDateStr = new Date(r.ngayTra).toLocaleDateString('en-CA')
         if (returnDateStr < todayDateStr) return true
       }

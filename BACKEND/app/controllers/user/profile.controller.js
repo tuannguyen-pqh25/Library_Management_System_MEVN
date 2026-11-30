@@ -68,10 +68,14 @@ exports.changePassword = async (req, res, next) => {
         }
 
         const hash = currentUser.Password;
+        if (!hash) {
+            return next(new ApiError(400, "Tài khoản này chưa thiết lập mật khẩu đăng nhập trực tiếp"));
+        }
+
         const isMatch = await bcrypt.compare(currentPassword, hash);
 
         if (!isMatch) {
-            return next(new ApiError(401, "Mật khẩu hiện tại không đúng"));
+            return next(new ApiError(400, "Mật khẩu hiện tại không đúng"));
         }
 
         const updated = await docGiaService.update(req.user._id, {

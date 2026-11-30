@@ -27,7 +27,7 @@ exports.getStats = async (req, res, next) => {
         const todayIso = new Date().toISOString();
         const overdueUpdate = await MuonSach.updateMany(
             {
-                trangThai: { $in: ["đang mượn", "đã duyệt", "chờ gia hạn"] },
+                trangThai: { $in: ["đã duyệt", "đang mượn", "chờ gia hạn"] },
                 $or: [
                     { ngayTra: { $lt: todayDateStr } },
                     { ngayTra: { $lt: todayIso } }

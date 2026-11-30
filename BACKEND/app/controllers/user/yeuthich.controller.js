@@ -59,7 +59,7 @@ exports.toggle = async (req, res, next) => {
  */
 exports.remove = async (req, res, next) => {
     try {
-        const docGiaId = req.user?.id;
+        const docGiaId = req.user?._id;
         const { sachId } = req.params;
         if (!docGiaId) return res.status(401).json({ message: "Chưa xác thực" });
 
